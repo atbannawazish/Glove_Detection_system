@@ -1,0 +1,31 @@
+# Object Detection Pipeline - Dependencies
+# Install with: pip install -r requirements.txt
+
+# Deep Learning & Computer Vision
+ultralytics>=8.0.0              # YOLOv8 - State-of-the-art object detection
+opencv-python>=4.8.0            # OpenCV - Image processing and visualization
+torch>=2.0.0                    # PyTorch - Deep learning framework
+torchvision>=0.15.0             # PyTorch vision utilities
+
+# Image Processing
+pillow>=10.0.0                  # Python Imaging Library
+numpy>=1.24.0                   # Numerical computing
+scipy>=1.10.0                   # Scientific computing
+
+# Web Framework (for UI)
+flask>=3.0.0                    # Lightweight web framework
+flask-cors>=4.0.0               # Cross-Origin Resource Sharing support
+werkzeug>=3.0.0                 # WSGI utilities
+
+# Utilities
+tqdm>=4.65.0                    # Progress bars
+python-dotenv>=1.0.0            # Environment variable management
+argparse>=1.4.0                 # Command-line argument parsing
+
+# Data Handling
+pandas>=2.0.0                   # Data manipulation (optional, for analysis)
+matplotlib>=3.7.0               # Plotting and visualization
+
+# Jupyter (for notebook)
+notebook>=7.0.0                 # Jupyter notebook
+ipywidgets>=8.0.0               # Interactive widgets

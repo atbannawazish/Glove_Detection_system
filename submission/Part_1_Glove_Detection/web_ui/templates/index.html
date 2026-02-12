@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glove Detection System - Safety Compliance Monitoring</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect width="40" height="40" rx="8" fill="url(#gradient1)"/>
+                    <path d="M20 10L28 15V25L20 30L12 25V15L20 10Z" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="gradient1" x1="0" y1="0" x2="40" y2="40">
+                            <stop offset="0%" style="stop-color:#6366f1"/>
+                            <stop offset="100%" style="stop-color:#8b5cf6"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1>Glove Detection System</h1>
+            </div>
+            <nav class="nav">
+                <a href="#upload" class="active">Upload</a>
+                <a href="#" onclick="showStatistics()">Statistics</a>
+                <a href="#" onclick="showInfo()">Info</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+                <h2>Safety Compliance Monitoring</h2>
+                <p>Upload images to detect whether workers are wearing gloves. Our AI-powered system provides instant analysis for workplace safety compliance.</p>
+            </section>
+
+            <!-- Upload Section -->
+            <section class="upload-section" id="upload">
+                <div class="upload-card">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">
+                            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                                <circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" opacity="0.3"/>
+                                <path d="M32 20V44M20 32H44" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <h3>Drop your image here</h3>
+                        <p>or click to browse</p>
+                        <p class="supported-formats">Supported: JPG, PNG, BMP, WEBP (Max 16MB)</p>
+                        <input type="file" id="fileInput" accept="image/*" hidden>
+                    </div>
+
+                    <!-- Confidence Slider -->
+                    <div class="controls">
+                        <label for="confidenceSlider">
+                            Confidence Threshold: <span id="confidenceValue">0.50</span>
+                        </label>
+                        <input type="range" id="confidenceSlider" min="0" max="100" value="50" class="slider">
+                        <p class="help-text">Higher values = fewer but more confident detections</p>
+                    </div>
+
+                    <!-- Detect Button -->
+                    <button id="detectButton" class="btn-primary" disabled>
+                        <span class="btn-text">Analyze Image</span>
+                        <span class="btn-loader" hidden>
+                            <span class="spinner"></span>
+                            Processing...
+                        </span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" hidden>
+                <h2>Detection Results</h2>
+                
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="card-icon success">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="glovedCount">0</h3>
+                            <p>Gloved Hands</p>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-icon warning">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M12 2L2 20H22L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="bareCount">0</h3>
+                            <p>Bare Hands</p>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-icon info">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                                <path d="M12 16V12M12 8H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="totalCount">0</h3>
+                            <p>Total Detections</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Comparison -->
+                <div class="image-comparison">
+                    <div class="comparison-item">
+                        <h3>Original Image</h3>
+                        <div class="image-container">
+                            <img id="originalImage" src="" alt="Original">
+                        </div>
+                    </div>
+
+                    <div class="comparison-arrow">
+                        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                            <path d="M15 20H25M25 20L20 15M25 20L20 25" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+
+                    <div class="comparison-item">
+                        <h3>Detected Objects</h3>
+                        <div class="image-container">
+                            <img id="annotatedImage" src="" alt="Annotated">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detection Details -->
+                <div class="detection-details">
+                    <h3>Detection Details</h3>
+                    <div id="detectionList" class="detection-list"></div>
+                </div>
+
+                <!-- Download Buttons -->
+                <div class="download-section">
+<button onclick="downloadImage()" class="btn-secondary">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M10 3V13M10 13L6 9M10 13L14 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M3 17H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Download Annotated Image
+                    </button>
+                    <button onclick="downloadJSON()" class="btn-secondary">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M10 3V13M10 13L6 9M10 13L14 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M3 17H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Download JSON Log
+                    </button>
+                    <button onclick="resetUpload()" class="btn-outline">
+                        Upload Another Image
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Glove Detection System. Built with YOLOv8 and Flask.</p>
+            <p>For workplace safety compliance monitoring.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast" hidden></div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
